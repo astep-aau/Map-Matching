@@ -41,6 +41,8 @@ def match(
     source_name = source.value
     if dataset is None:
         dataset = "valid" if source == Source.porto else "traj_valid"
+    if source == Source.porto:
+        dataset = dataset.removeprefix("porto_")
     crs = NETWORK_CRS[source.name]
 
     #create database connection
