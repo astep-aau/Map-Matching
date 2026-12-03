@@ -11,29 +11,38 @@ from map_matching.repositories.road_segment_repository import RoadSegmentReposit
 from map_matching.algorithms.fmm.fmm_matcher import FMMMatcher
 from map_matching.algorithms.stmatch.st_matcher import STMatcher
 from map_matching.repositories.matched_trip_repository import MatchedTripRepository
-from map_matching.algorithms.network import load_network, load_ubodt
+from map_matching.algorithms.network import load_network, load_ubodt, NETWORK_CRS
 
 class Algorithm(str, Enum):
     fmm = "fmm"
     stmatch = "stmatch"
+class Source(str, Enum):
+    beijing = "beijing"
+    porto = "porto"
 
 def match(
         algorithm: Annotated[Algorithm, typer.Option(help="Which algorithm to use.")] = Algorithm.fmm,
-        dataset: Annotated[str, typer.Option(help="Dataset to match.")] = "traj_valid",
+        dataset: Annotated[str, typer.Option(help="Dataset to match. Beijing: traj_valid, traj_test. Porto: train, valid, test.")] = None,
         limit: Annotated[int | None, typer.Option(help="Maximum number of trips to match. Default: all")] = None,
         batch_size: Annotated[int, typer.Option(help="Trips fetched per batch.")] = 500,
         k: Annotated[int, typer.Option(help="Number of candidate roads per GPS point.")] = 8,
         radius: Annotated[float, typer.Option(help= "Candidate search radius, in metres.")] = 300.0,
         gps_error: Annotated[float, typer.Option(help="Expected GPS error, in metres.")] = 50.0,
-        delta: Annotated[float, typer.Option(help="Delta value given to Ubodt.")] = 3000.0,
+        delta: Annotated[float, typer.Option(help="Delta value given to Ubodt.")] = 1000.0,
         vmax: Annotated[float, typer.Option(help="Maximum speed of the vehicle, in metres per second.")] = 30.0,
         factor: Annotated[float, typer.Option(help="Factor for the STmatch algorithm.")] = 1.5,
         dry_run: Annotated[bool, typer.Option(help="Match but do not save results.")] = False,
+        source: Annotated[Source, typer.Option(help="Which data source to use")] = Source.porto,
 ) -> None:
     """This command executes map matching to trips from the database with the chosen algorithm."""
     #this functionality should be exported to its own command potentially
     
     settings = Settings.load_env_info()
+    source_name = source.value
+    if dataset is None:
+        dataset = "valid" if source == Source.porto else "traj_valid"
+    crs = NETWORK_CRS[source.name]
+
     #create database connection
     connection = connect(settings)
 
@@ -44,21 +53,20 @@ def match(
         total_matched = 0
         total_failed = 0
 
-        trip_fetcher = TripRepository(connection)
-        road_segment_fetcher = RoadSegmentRepository(connection)
+        trip_fetcher = TripRepository(connection, source_name)
+        road_segment_fetcher = RoadSegmentRepository(connection, source_name)
         matched_trip_uploader = MatchedTripRepository(connection)
         network, graph = load_network(road_segment_fetcher)
+        edge_endpoints = road_segment_fetcher.get_endpoints()
 
         #instantiate either fmm matcher or stmatcher, with all their parameters, depending on which algorithm user selected
         if algorithm == Algorithm.stmatch:
             params = {"k": k, "radius": radius, "gps_error": gps_error, "vmax": vmax, "factor": factor}
-            edge_endpoints = road_segment_fetcher.get_endpoints()
-            matcher = STMatcher(network, graph, params, edge_endpoints)
+            matcher = STMatcher(network, graph, params, edge_endpoints, crs)
         else: 
             params = {"k": k, "radius": radius, "gps_error": gps_error, "delta": delta} 
-            ubodt = load_ubodt(network, graph, delta)
-            edge_endpoints = road_segment_fetcher.get_endpoints()
-            matcher = FMMMatcher(network, graph, ubodt, params, edge_endpoints)
+            ubodt = load_ubodt(network, graph, delta, source_name)
+            matcher = FMMMatcher(network, graph, ubodt, params, edge_endpoints, crs)
 
         while True:
             batch = trip_fetcher.get_batch(dataset=dataset, batch_number = batch_number, batch_size= batch_size)

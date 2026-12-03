@@ -2,18 +2,16 @@ from abc import ABC, abstractmethod
 
 from pyproj import Transformer
 
-from map_matching.algorithms.network import NETWORK_CRS
 from map_matching.models.matched_trip import MatchedTrip
 from map_matching.models.trip import Trip
 
-# Converts GPS points from degrees to the same metres as the road network
-TO_METRES = Transformer.from_crs(4326, NETWORK_CRS, always_xy=True)
+
 
 # The GPS points as a line in metres, the input format STmatch uses
-def trip_to_wkt(trip: Trip) -> str:
+def trip_to_wkt(trip: Trip, to_metres: Transformer) -> str:
     lons = [point.coordinate.lon for point in trip.points]
     lats = [point.coordinate.lat for point in trip.points]
-    xs, ys = TO_METRES.transform(lons, lats)
+    xs, ys = to_metres.transform(lons, lats)
     points = ", ".join(f"{x} {y}" for x, y in zip(xs, ys))
     return f"LINESTRING({points})"
 
@@ -22,9 +20,11 @@ class BaseMatcher(ABC):
     algorithm: str
 
     # Constructor for initialising the parameters
-    def __init__(self, params: dict, edge_endpoints: dict[int, tuple[int, int]]):
+    def __init__(self, params: dict, edge_endpoints: dict[int, tuple[int, int]], crs: int):
         self.params = params
         self.edge_endpoints = edge_endpoints
+        # Converts GPS points from degrees to the same metres as the road network
+        self.to_metres = Transformer.from_crs(4326, crs, always_xy=True)
 
     # A trip needs at least two GPS points to have a route
     def match_trip(self, trip: Trip) -> MatchedTrip:

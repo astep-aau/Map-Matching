@@ -7,9 +7,25 @@ from map_matching.repositories.base_repository import BaseRepository
 
 class RoadSegmentRepository(BaseRepository):
 
+    EDGES_SQL = {
+        "beijing" : "SELECT fid, u, v, length, highway, ST_AsText(geometry) FROM osm_edges",
+        "porto" : "SELECT edge_id, from_node_id, to_node_id, ST_Length(geometry::geography), "
+        "NULL::text, ST_AsText(geometry) FROM diffmm_porto.edges",
+    }
+    EXPORT_SQL = {
+        "beijing" : "SELECT fid AS id, u AS source, v AS target, "
+        "ST_Transform(geometry, {crs}) AS geometry FROM osm_edges",
+        "porto" : "SELECT edge_id AS id, from_node_id AS source, to_node_id AS target, "
+        "ST_Transform(geometry, {crs}) AS geometry FROM diffmm_porto.edges",
+    }
+    ENDPOINTS_SQL = {
+        "beijing": "SELECT fid, u, v FROM osm_edges",
+        "porto": "SELECT edge_id, from_node_id, to_node_id FROM diffmm_porto.edges",
+    }
+
     def get_all(self) -> tuple[RoadSegment, ...]:
         #the sql query being run on the database
-        rows = self.fetch("SELECT fid, u, v, length, highway, ST_AsText(geometry) FROM osm_edges ORDER BY fid")
+        rows = self.fetch(f"{self.EDGES_SQL[self.source]} ORDER BY 1")
         return tuple(self.convert_to_road_segment(row) for row in rows)
 
     #this is a helper function that converts the multiple amounts of coordinates given in a long string into coordinate objects
@@ -37,7 +53,7 @@ class RoadSegmentRepository(BaseRepository):
     def export_to_shapefile(self, folder: str, crs: int) -> None:
         info = self.connection.info
         database = f"PG:host={info.host} port={info.port} dbname={info.dbname} user={info.user}"
-        query = f"SELECT fid AS id, u AS source, v AS target, ST_Transform(geometry, {crs}) AS geometry FROM osm_edges"
+        query = self.EXPORT_SQL[self.source].format(crs=crs)
 
         subprocess.run(
             ["ogr2ogr", "-f", "ESRI Shapefile", folder, database, "-sql", query, "-nln", "edges", "-nlt", "LINESTRING"],
@@ -46,12 +62,13 @@ class RoadSegmentRepository(BaseRepository):
         )
 
     def test_repository(self) -> str:
-        count = self.fetch("SELECT count(*) FROM osm_edges")[0][0]
-        first = self.convert_to_road_segment(self.fetch("SELECT fid, u, v, length, highway, ST_AsText(geometry) FROM osm_edges LIMIT 1")[0])
-        return f"Road Segment Repository has {count} rows, this is the first one: {first}"
+        sql = self.EDGES_SQL[self.source]
+        count = self.fetch(f"SELECT count(*) FROM ({sql}) AS edges")[0][0]
+        first = self.convert_to_road_segment(self.fetch(f"{sql} LIMIT 1")[0])
+        return f"Road Segment Repository ({self.source}) has {count} rows, This is the first one: {first}"
 
     def get_endpoints(self) -> dict[int, tuple[int, int]]:
         """finds origin id and destination id"""
-        rows = self.fetch("SELECT fid, u, v FROM osm_edges")
+        rows = self.fetch(self.ENDPOINTS_SQL[self.source])
         return {row[0]: (row[1], row[2]) for row in rows}
         

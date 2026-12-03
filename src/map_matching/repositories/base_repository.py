@@ -4,8 +4,9 @@ class BaseRepository:
     #Repositories are a design pattern that have the responsibility of communicating with the database, 
     #they fetch data and convert it to objects we can use in Python.
     
-    def __init__(self, connection: psycopg.Connection):
+    def __init__(self, connection: psycopg.Connection, source: str = "beijing"):
         self.connection = connection
+        self.source = source
 
     def fetch(self, query: str, params: tuple = ()) -> list[tuple]:
         #we try executing a given query, if it fails, then we make sure to close the opened cursor.
