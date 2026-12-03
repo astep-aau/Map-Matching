@@ -28,11 +28,11 @@ def match(
         k: Annotated[int, typer.Option(help="Number of candidate roads per GPS point.")] = 8,
         radius: Annotated[float, typer.Option(help= "Candidate search radius, in metres.")] = 300.0,
         gps_error: Annotated[float, typer.Option(help="Expected GPS error, in metres.")] = 50.0,
-        delta: Annotated[float, typer.Option(help="Delta value given to Ubodt.")] = 1000.0,
+        delta: Annotated[float, typer.Option(help="Delta value given to Ubodt.")] = 3000.0,
         vmax: Annotated[float, typer.Option(help="Maximum speed of the vehicle, in metres per second.")] = 30.0,
         factor: Annotated[float, typer.Option(help="Factor for the STmatch algorithm.")] = 1.5,
         dry_run: Annotated[bool, typer.Option(help="Match but do not save results.")] = False,
-        source: Annotated[Source, typer.Option(help="Which data source to use")] = Source.porto,
+        source: Annotated[Source, typer.Option(help="Which data source to use")] = Source.beijing,
 ) -> None:
     """This command executes map matching to trips from the database with the chosen algorithm."""
     #this functionality should be exported to its own command potentially
