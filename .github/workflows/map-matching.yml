@@ -3,12 +3,17 @@ name: map-matching
 on:
   workflow_dispatch:
     inputs:
+      source:
+        description: "Road network and dataset family"
+        type: choice
+        options: [beijing, porto]
+        default: beijing
       algorithm:
         description: "fmm or stmatch"
         default: stmatch
       dataset:
-        description: "traj_valid or traj_test"
-        default: traj_valid
+        description: "Beijing: traj_valid, traj_test. Porto: train, valid, test. Empty = valid."
+        default: ""
       limit:
         description: "Maximum number of trips (empty = all)"
         default: ""
@@ -56,7 +61,8 @@ jobs:
       - name: run map matching
         run: |
           job="map-matching-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          args="\"match\", \"--algorithm\", \"${{ inputs.algorithm }}\", \"--dataset\", \"${{ inputs.dataset }}\""
+          args="\"match\", \"--source\", \"${{ inputs.source }}\", \"--algorithm\", \"${{ inputs.algorithm }}\""
+          if [ -n "${{ inputs.dataset }}" ]; then args="$args, \"--dataset\", \"${{ inputs.dataset }}\""; fi
           if [ -n "${{ inputs.limit }}" ]; then args="$args, \"--limit\", \"${{ inputs.limit }}\""; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then args="$args, \"--dry-run\""; fi
           sed -e "s|MATCH_JOB|$job|" \
