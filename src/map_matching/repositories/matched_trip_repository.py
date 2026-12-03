@@ -7,14 +7,15 @@ class MatchedTripRepository(BaseRepository):
 
     INSERT_SQL = (
         "INSERT INTO map_matching.matched_trajectories "
-        "(dataset, taxi_id, trajectory_id, algorithm, status, road_points, params, origin_node_id, destination_node_id) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) "
+        "(dataset, taxi_id, trajectory_id, algorithm, status, road_points, params, origin_node_id, destination_node_id, source) "
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
         "ON CONFLICT (dataset, taxi_id, trajectory_id, algorithm) DO UPDATE SET "
         "status = EXCLUDED.status, "
         "road_points = EXCLUDED.road_points, "
         "params = EXCLUDED.params, "
         "origin_node_id = EXCLUDED.origin_node_id, "
-        "destination_node_id = EXCLUDED.destination_node_id,"
+        "destination_node_id = EXCLUDED.destination_node_id, "
+        "source = EXCLUDED.source, "
         "matched_at = now()"
     )
 
@@ -43,6 +44,7 @@ class MatchedTripRepository(BaseRepository):
             Jsonb(trip.params),
             trip.origin_node_id,
             trip.destination_node_id,
+            self.source,
         )
 
     def test_repository(self) -> str:
@@ -52,7 +54,7 @@ class MatchedTripRepository(BaseRepository):
         try:
             cursor.execute(
                 self.INSERT_SQL,
-                ("repository_test", "0", "0", "fmm", "failed", None, Jsonb({}), None, None),
+                ("repository_test", "0", "0", "fmm", "failed", None, Jsonb({}), None, None, self.source),
             )
         finally:
             cursor.close()
