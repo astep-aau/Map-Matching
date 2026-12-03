@@ -55,7 +55,7 @@ def match(
 
         trip_fetcher = TripRepository(connection, source_name)
         road_segment_fetcher = RoadSegmentRepository(connection, source_name)
-        matched_trip_uploader = MatchedTripRepository(connection)
+        matched_trip_uploader = MatchedTripRepository(connection, source_name)
         network, graph = load_network(road_segment_fetcher)
         edge_endpoints = road_segment_fetcher.get_endpoints()
 
