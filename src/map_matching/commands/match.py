@@ -1,3 +1,5 @@
+from dataclasses import replace
+from time import perf_counter
 from enum import Enum
 from typing import Annotated
 
@@ -12,6 +14,8 @@ from map_matching.algorithms.fmm.fmm_matcher import FMMMatcher
 from map_matching.algorithms.stmatch.st_matcher import STMatcher
 from map_matching.repositories.matched_trip_repository import MatchedTripRepository
 from map_matching.algorithms.network import load_network, load_ubodt, NETWORK_CRS
+from map_matching.algorithms.native_output import silence_native_output
+from map_matching.commands.progress import MatchProgress
 
 class Algorithm(str, Enum):
     fmm = "fmm"
@@ -58,18 +62,27 @@ def match(
         trip_fetcher = TripRepository(connection, source_name)
         road_segment_fetcher = RoadSegmentRepository(connection, source_name)
         matched_trip_uploader = MatchedTripRepository(connection, source_name)
-        network, graph = load_network(road_segment_fetcher)
-        edge_endpoints = road_segment_fetcher.get_endpoints()
 
-        #instantiate either fmm matcher or stmatcher, with all their parameters, depending on which algorithm user selected
-        if algorithm == Algorithm.stmatch:
-            params = {"k": k, "radius": radius, "gps_error": gps_error, "vmax": vmax, "factor": factor}
-            matcher = STMatcher(network, graph, params, edge_endpoints, crs)
-        else: 
-            params = {"k": k, "radius": radius, "gps_error": gps_error, "delta": delta} 
-            ubodt = load_ubodt(network, graph, delta, source_name)
-            matcher = FMMMatcher(network, graph, ubodt, params, edge_endpoints, crs)
+        # Loading and matching print FMM/spdlog diagnostics and plain prints;
+        # keep all of it out of the way so only the [match] batch lines remain.
+        with silence_native_output():
+            network, graph = load_network(road_segment_fetcher)
+            edge_endpoints = road_segment_fetcher.get_endpoints()
 
+            #instantiate either fmm matcher or stmatcher, with all their parameters, depending on which algorithm user selected
+            #the shared network load above is not counted as preprocessing, only the algorithm's own setup
+            preprocessing_start = perf_counter()
+            if algorithm == Algorithm.stmatch:
+                params = {"k": k, "radius": radius, "gps_error": gps_error, "vmax": vmax, "factor": factor}
+                matcher = STMatcher(network, graph, params, edge_endpoints, crs)
+            else: 
+                params = {"k": k, "radius": radius, "gps_error": gps_error, "delta": delta} 
+                ubodt = load_ubodt(network, graph, delta, source_name)
+                matcher = FMMMatcher(network, graph, ubodt, params, edge_endpoints, crs)
+            preprocessing_time_ms = (perf_counter() - preprocessing_start) * 1000
+
+        progress = MatchProgress()
+        progress.start(limit)
         while True:
             batch = trip_fetcher.get_batch(dataset=dataset, batch_number = batch_number, batch_size= batch_size)
             
@@ -78,7 +91,10 @@ def match(
             
             if not batch:
                 break
-            results = [matcher.match_trip(trip) for trip in batch]
+            with silence_native_output():
+                results = [matcher.match_trip(trip) for trip in batch]
+            if batch_number == 0:
+                results[0] = replace(results[0], preprocessing_time_ms = preprocessing_time_ms)
             
             if not dry_run:
                 matched_trip_uploader.save_all(results)
@@ -88,11 +104,10 @@ def match(
             
             done += len(batch)
             batch_number += 1
-   
-        typer.echo(
-            f"Done. algorithm={algorithm.value}, trips={done}, "
-            f"matched={total_matched}, failed={total_failed}, dry_run={dry_run}"
-        )
+            progress.batch(
+                batch_number, len(batch), len(results) - failed, failed,
+                done, total_matched, total_failed,
+            )
 
     finally:
         connection.close()

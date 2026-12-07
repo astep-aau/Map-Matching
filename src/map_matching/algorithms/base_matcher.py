@@ -1,3 +1,5 @@
+from time import perf_counter
+
 from abc import ABC, abstractmethod
 
 from pyproj import Transformer
@@ -31,6 +33,7 @@ class BaseMatcher(ABC):
         edge_ids: list[int] = []
 
         origin = destination = None
+        start = perf_counter()
         if len(trip.points) >= 2:
             try:
                 edge_ids = self.find_edges(trip)
@@ -41,9 +44,15 @@ class BaseMatcher(ABC):
                 print(f"Trip {trip.id.trajectory_id} failed: {error}")
                 edge_ids, origin, destination = [], None, None
 
+        execution_time_ms = (perf_counter() - start) * 1000
+
         # No roads found means the match failed
         status = "matched" if edge_ids else "failed"
-        return MatchedTrip(trip.id, self.algorithm, status, tuple(edge_ids), self.params, origin_node_id = origin, destination_node_id = destination)
+        return MatchedTrip(
+            trip.id, self.algorithm, status, tuple(edge_ids), self.params,
+            origin_node_id = origin, destination_node_id = destination,
+            execution_time_ms = execution_time_ms, observation_count = len(trip.points),
+        )
 
     # Each algorithm writes its own version
     @abstractmethod

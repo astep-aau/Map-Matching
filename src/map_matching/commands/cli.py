@@ -7,6 +7,9 @@ from map_matching import commands
 
 app = typer.Typer(no_args_is_help = True)
 
+# Modules in this folder that are helpers for commands, not commands themselves.
+HELPER_MODULES = {"cli", "progress"}
+
 @app.callback()
 def main() -> None:
     """Map matching happens here."""
@@ -15,7 +18,7 @@ def register_commands() -> None:
     """This function scans all files in the commands folder and registers them as a CLI command on the app object"""
     for module_info in pkgutil.iter_modules(commands.__path__):
         name = module_info.name
-        if name == "cli" or name.startswith("_"):
+        if name in HELPER_MODULES or name.startswith("_"):
             continue
         
         module = importlib.import_module(f"{commands.__name__}.{name}")

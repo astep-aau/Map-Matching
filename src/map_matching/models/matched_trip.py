@@ -12,3 +12,7 @@ class MatchedTrip:
     params: dict = field(default_factory=dict)
     origin_node_id: int | None = None
     destination_node_id: int | None = None
+    execution_time_ms: float = 0.0
+    # Run-level cost (e.g. UBODT load), set on the first trip of a run only, as MapMatchBench sums it
+    preprocessing_time_ms: float = 0.0
+    observation_count: int = 0
