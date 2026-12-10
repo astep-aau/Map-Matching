@@ -48,6 +48,14 @@ services:
     # that limit to test locally whether a run fits.
     # mem_limit: ${MAPMATCH_MEM_LIMIT:-2g}
 
+  # Service for testing.
+  map-matching-test:
+    extends:
+      service: map-matching
+    entrypoint: ["pytest"]
+    volumes:
+      - ./tests:/app/tests:ro # Includes the tests directory, which is not included in the map-matching service.
+
 # Keeps files in /data (the exported road network, later the UBODT)
 # between runs. Delete with: docker volume rm map-matching_fmm-cache
 volumes:

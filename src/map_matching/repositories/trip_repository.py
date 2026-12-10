@@ -7,8 +7,6 @@ from map_matching.models.gps_point import GpsPoint
 
 class TripRepository(BaseRepository):
 
-
-
     def count_trips(self) -> int:
         rows = self.fetch("SELECT count(*) FROM trajectories")
         return rows[0][0]

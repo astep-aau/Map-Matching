@@ -2,42 +2,56 @@
 
 Matches GPS trajectories from the database to the road network.
 
-## Before you start
+## Setup
 
-The database lives in the ["Database" repository](https://github.com/astep-aau/Database). Set it up first and wait until `get-data` prints `Done`. After that, just make sure it is running:
+1. Make sure that the database is running in a Docker container. The database lives in the ["Database" repository](https://github.com/astep-aau/Database). Set it up first and wait until `get-data` prints `Done`. You can check whether it is running via:
 
 ```bash
-# in the "Database" repository
+# In the "Database" repository, check whether the Docker container is running:
 docker compose up -d db
 ```
 
-## Env stuff
+2. Ready the .env file by creating a copy of the file ".env.example" and renaming it to ".env":
 
 ```bash
+# In the "Map-Matching" repository, create a copy of the file ".env.example" and rename it to ".env":
 cp .env.example .env
 ```
 
-## Setup
+## How to use the map-matching service
 
-### Wanna run it?
+1. Make sure that the map-matching service is running in a Docker container.
 
 ```bash
+# Start the Docker container, if it is not already running:
 docker compose up --build
+
+# Check whether the Docker container is running:
+docker compose up -d map-matching
 ```
 
-### Wanna check the database connection?
+2. You can now run commands. These are listed in the CLI when you build the Docker container.
 
 ```bash
+# Run any command
+docker compose run --rm map-matching <command>
+
+# Example of running the command "repository_test":
 docker compose run --rm map-matching repository_test
 ```
 
-### Wanna run another command?
+## Run tests manually
 
 ```bash
-docker compose run --rm map-matching <command>
+# Run tests manually
+docker compose run --rm map-matching-test -p no:cacheprovider tests/
 ```
 
-## Something broke?
+## Common issues
 
-`password authentication failed for user "postgres"` - you have PostgreSQL installed on your machine using port 5432. Set `POSTGRES\_PORT=5433` in the data repo's `.env`, run `docker compose up -d db` there, and set `DOCKER\_DB\_PORT=5433` in this repo's `.env`.
+### Password authentication failed
+
+If you get the error message `password authentication failed for user "postgres"`, it means that you have PostgreSQL installed on your machine, and it is using port 5432. You have 2 options:
+- Set `POSTGRES\_PORT=5433` in the data repo's `.env`, run `docker compose up -d db` there, and set `DOCKER\_DB\_PORT=5433` in this repo's `.env`.
+- Stop the PostgreSQL service that is fighting with Docker over port 5432. On Windows, this can be done by hitting "WIN + R", then typing "services.msc", then right clicking the service "postgresql-x64-18" and pressing "stop". If you wish to not have to do this every time you restart your PC, you can disable the service from automatically starting by right-cliking it, then clicking "Properties", and then changing the "Startup type" from "Automatic" to "Manual".
 
