@@ -11,7 +11,7 @@ class TestConverToNode:
       assert (node.coordinate.lon, node.coordinate.lat) == (1.5, 2.5)
 
 class TestGetAll:
-   @pytest.mark.parametrize("source, expected_table", [ ("beijing", "osm_nodes"), ("porto", "diffmm_porto.nodes"), ]) # Runs the test multiple times with different parameters
+   @pytest.mark.parametrize("source, expected_table", [ ("beijing", "osm_nodes"), ("porto", "diffmm_porto.nodes"), ])
    def test_get_all_picks_source_query(self, mocker, source, expected_table):
       mocked_repository = NodeRepository(mocker.MagicMock(), source=source)
       mocked_repository.fetch = mocker.MagicMock(return_value=[])

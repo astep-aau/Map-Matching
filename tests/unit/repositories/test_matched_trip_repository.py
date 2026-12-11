@@ -70,7 +70,7 @@ class TestSaveAll:
 
    def test_rolls_back_and_closes_on_failure(self, mocked_repository, mocked_connection):
       cursor = mocked_connection.cursor.return_value
-      cursor.executemany.side_effect = RuntimeError("test") # Makes calling cursor.executemany throw an error 
+      cursor.executemany.side_effect = RuntimeError("test")
 
       with pytest.raises(RuntimeError, match="test"):
          mocked_repository.save_all((mock_trip(status="matched"),))

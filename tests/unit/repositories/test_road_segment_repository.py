@@ -38,4 +38,4 @@ class TestExportToShapefile:
       assert args[0][0] == "ogr2ogr"
       assert kwargs["check"] is True
       assert kwargs["env"]["PGPASSWORD"] == "pw"
-      assert "SRID=32650" not in args[0][-1]  # careful: current code uses format() not ST_Transform literal
+      assert "SRID=32650" not in args[0][-1]

@@ -6,7 +6,7 @@ class TestGetBatchDispatch:
    def test_beijing_is_default(self, mocker):
       mocked_repository = TripRepository(mocker.MagicMock())
       mocked_repository.fetch = mocker.MagicMock(return_value=[]) # Overwrites the "fetch", which "mocked_repository.get_batch" uses
-      mocked_repository.get_porto_batch = mocker.MagicMock() # Overwrites the "get_porto_batch"
+      mocked_repository.get_porto_batch = mocker.MagicMock()
 
       mocked_repository.get_batch("test", batch_number=1, batch_size=5)
 
@@ -16,7 +16,7 @@ class TestGetBatchDispatch:
    def test_porto_delegates(self, mocker):
       mocked_repository = TripRepository(mocker.MagicMock(), source="porto")
       mocked_repository.fetch = mocker.MagicMock() # Overwrites the "fetch", which "mocked_repository.get_porto_batch" uses
-      mocked_repository.get_porto_batch = mocker.MagicMock(return_value=("porto",)) # Overwrites the "get_porto_batch"
+      mocked_repository.get_porto_batch = mocker.MagicMock(return_value=("porto",))
 
       result = mocked_repository.get_batch("test", batch_number=1, batch_size=5)
 
@@ -26,7 +26,7 @@ class TestGetBatchDispatch:
 class TestGetPortoBatch:
    def test_groups_points_by_trip_id(self, mocker):
       mocked_repository = TripRepository(mocker.MagicMock(), source="porto")
-      # rows: (trip_id, lon, lat, timestamp)
+      # rows are in the format: (trip_id, lon, lat, timestamp)
       mocked_repository.fetch = mocker.MagicMock(return_value=[
          (7, 1.0, 2.0, 100.0),
          (7, 1.1, 2.1, 101.0),
