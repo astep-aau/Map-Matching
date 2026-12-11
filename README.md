@@ -23,7 +23,7 @@ cp .env.example .env
 1. Make sure that the map-matching service is running in a Docker container.
 
 ```bash
-# Start the Docker container, if it is not already running:
+# Build the Docker container, if it is not already built:
 docker compose up --build
 
 # Check whether the Docker container is running:

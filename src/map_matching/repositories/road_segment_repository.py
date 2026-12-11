@@ -71,4 +71,3 @@ class RoadSegmentRepository(BaseRepository):
         """finds origin id and destination id"""
         rows = self.fetch(self.ENDPOINTS_SQL[self.source])
         return {row[0]: (row[1], row[2]) for row in rows}
-        

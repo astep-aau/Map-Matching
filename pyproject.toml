@@ -9,6 +9,7 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "pyproj>=3.6",
     "pytest>=8.0",
+    "pytest-mock>=3.14",
 ]
 
 [project.scripts]
