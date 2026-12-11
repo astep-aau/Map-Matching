@@ -70,6 +70,8 @@ def test_2(mocked_car): # also uses the mocked car as parameter
 
 ```python
 def test_example(monkeypatch):
+   car = Car()
+   monkeypatch.setattr(car, "calculate_driving_speed", lambda: 10.0) # Overridese the "calculate_driving_speed" function to return 10
    monkeypatch.setenv("DB_PASSWORD", "new password") # Overrides a variable in the .env file
    ...
 ```

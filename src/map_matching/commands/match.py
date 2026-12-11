@@ -20,6 +20,7 @@ from map_matching.commands.progress import MatchProgress
 class Algorithm(str, Enum):
     fmm = "fmm"
     stmatch = "stmatch"
+
 class Source(str, Enum):
     beijing = "beijing"
     porto = "porto"
