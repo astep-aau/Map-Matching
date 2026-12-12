@@ -1,13 +1,16 @@
 import pytest
 from map_matching.repositories.base_repository import BaseRepository
 
+
 @pytest.fixture
 def mocked_connection(mocker):
    return mocker.MagicMock() 
 
+
 @pytest.fixture
 def mocked_repository(mocked_connection):
    return BaseRepository(mocked_connection, source="beijing")
+
 
 class TestFetch:
    def test_returns_all_rows_and_closes_cursor(self, mocked_repository, mocked_connection):

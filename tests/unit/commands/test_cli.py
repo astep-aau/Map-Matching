@@ -3,6 +3,7 @@ import typer
 from types import SimpleNamespace
 import map_matching.commands.cli as cli
 
+
 class TestRegisterCommand:
    def test_registers_app(self, mocker):
       mocked_app = mocker.patch("map_matching.commands.cli.app")

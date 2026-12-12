@@ -43,8 +43,18 @@ docker compose run --rm map-matching repository_test
 ## Run tests manually
 
 ```bash
-# Run tests manually
+# Manually run all tests
 docker compose run --rm map-matching-test -p no:cacheprovider tests/
+```
+
+```bash
+# Manually run all unit tests
+docker compose run --rm map-matching-test -m unit -p no:cacheprovider tests/
+```
+
+```bash
+# Manuyally run all integration tests 
+docker compose run --rm map-matching-test -m integration -p no:cacheprovider tests/
 ```
 
 ## Common issues

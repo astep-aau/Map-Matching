@@ -50,6 +50,7 @@ services:
 
   # Service for testing.
   map-matching-test:
+    container_name: map-matching-testing
     extends:
       service: map-matching
     entrypoint: ["pytest"]

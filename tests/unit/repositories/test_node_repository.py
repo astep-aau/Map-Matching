@@ -1,6 +1,7 @@
 import pytest
 from map_matching.repositories.node_repository import NodeRepository
 
+
 class TestConverToNode:
    def test_convert_to_node(self, mocker):
       mocked_repository = NodeRepository(mocker.MagicMock())
@@ -9,6 +10,7 @@ class TestConverToNode:
 
       assert node.id == 42
       assert (node.coordinate.lon, node.coordinate.lat) == (1.5, 2.5)
+
 
 class TestGetAll:
    @pytest.mark.parametrize("source, expected_table", [ ("beijing", "osm_nodes"), ("porto", "diffmm_porto.nodes"), ])

@@ -1,9 +1,11 @@
 import pytest
 from map_matching.repositories.road_segment_repository import RoadSegmentRepository
 
+
 @pytest.fixture
 def mocked_repository(mocker):
    return RoadSegmentRepository(mocker.MagicMock())
+
 
 class TestConvertCoords:
    def test_parses_simple_linestring(self, mocked_repository):
@@ -18,10 +20,12 @@ class TestConvertCoords:
       coords = mocked_repository.convert_coords("LINESTRING(116.3974280 39.9092300, 116.3980000 39.9100000)")
       assert coords[0].lon == pytest.approx(116.3974280)
 
+
 class TestGetEndpoints:
    def test_get_endpoints_builds_dict(self, mocker, mocked_repository):
       mocked_repository.fetch = mocker.MagicMock(return_value=[(1, 10, 20), (2, 20, 30)])
       assert mocked_repository.get_endpoints() == {1: (10, 20), 2: (20, 30)}
+
 
 class TestExportToShapefile:
    def test_export_sets_password_and_checks_exit(self, mocker, mocked_repository):

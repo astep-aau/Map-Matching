@@ -7,6 +7,21 @@ Always structure your tests using the Arrange-Act-Assert pattern.
 
 Even if you understand the fundamentals of testing, you may still struggle to understand the tests, because they use pytest-specific concepts. This section will explain these, so you can easily read the implementation.
 
+## "def test_xxx" and "class TestXXX"
+
+pytest runs all functions that start with "test_". If a test function is located within a class, the class name must start with "Test".
+
+```python
+def test_outside_class():
+   # Arrange, act, assert
+   ...
+
+class TestClass:
+   def test_inside_class(self):
+      # Arrange, act, assert
+      ...
+```
+
 ## mocker.MagicMock()
 
 "mocker" is a built-in fixture that wraps Python’s standard unittest.mock library so you can replace functions, classes, or objects with controlled fake versions during a test.
@@ -86,3 +101,7 @@ def test_example(letter, number):
    # Use the arguments in your test
    ...
 ```
+
+## conftest.py
+
+"conftest.py" is a file that contains test configurations, but no tests in itself. It is a hardcoded name that pytest looks for. The file contains fixtures / hooks that are shared between tests.

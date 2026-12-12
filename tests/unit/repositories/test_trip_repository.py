@@ -1,6 +1,7 @@
 import pytest
 from map_matching.repositories.trip_repository import TripRepository
 
+
 # In programming, "dispatch" means selecting and routing execution to the right piece of code. In this test's case, we want to check that Beijing and Porto are handled differently.
 class TestGetBatchDispatch:
    def test_beijing_is_default(self, mocker):
@@ -22,6 +23,7 @@ class TestGetBatchDispatch:
 
       mocked_repository.get_porto_batch.assert_called_once()
       assert result == ("porto",)
+
 
 class TestGetPortoBatch:
    def test_groups_points_by_trip_id(self, mocker):
@@ -52,6 +54,7 @@ class TestGetPortoBatch:
 
       _, params = mocked_repository.fetch.call_args.args # Gets the arguments that were passed into the most recent call of the "fetch" function
       assert params == ("test", 300, 400)
+
 
 class TestConerToGpsPoint:
    def test_convert_to_gps_point_maps_lon_lat_timestamp(self, mocker):

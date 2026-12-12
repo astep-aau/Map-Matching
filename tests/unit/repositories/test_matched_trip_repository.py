@@ -5,13 +5,16 @@ from map_matching.models.matched_trip import MatchedTrip
 from map_matching.models.trip_id import TripId
 from map_matching.repositories.matched_trip_repository import MatchedTripRepository
 
+
 @pytest.fixture
 def mocked_connection(mocker):
    return mocker.MagicMock()
 
+
 @pytest.fixture
 def mocked_repository(mocked_connection):
    return MatchedTripRepository(mocked_connection, source="beijing")
+
 
 def mock_trip(status: Literal["matched", "failed"], road_points=(1, 2, 3), **kwargs): # **kwargs collects any extra keyword arguments, which allows callers to add additional information to the mocked trip.
    return MatchedTrip(
@@ -27,6 +30,7 @@ def mock_trip(status: Literal["matched", "failed"], road_points=(1, 2, 3), **kwa
       observation_count=3,
       **kwargs,
    )
+
 
 class TestConvertToRow:
    def test_matched_trip_serializes_road_points(self, mocked_repository):
@@ -53,6 +57,7 @@ class TestConvertToRow:
       row = mocked_repository.convert_to_row(mock_trip(status="matched"))
       
       assert row[9] == "beijing"
+
 
 class TestSaveAll:
    def test_commits_and_closes_on_success(self, mocked_repository, mocked_connection):

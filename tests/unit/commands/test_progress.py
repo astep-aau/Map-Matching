@@ -2,6 +2,7 @@ import pytest
 import re
 from map_matching.commands.progress import TAG, MatchProgress, _emit, _format_duration
 
+
 class TestFormatDuration:
    @pytest.mark.parametrize(
       ("seconds", "expected"),
@@ -16,6 +17,7 @@ class TestFormatDuration:
    def test_format_duration(self, seconds, expected):
       assert _format_duration(seconds) == expected
 
+
 class TestEmit:
    # "capsys" is a built-in pytest fixture. It captures everything written to "stdout" and "stderr" during the test so you can assert on it.
    def test_emit_has_timestamp_and_tag(self, capsys):
@@ -25,6 +27,7 @@ class TestEmit:
          capsys.readouterr().out,
       )
       assert TAG == "[match]"
+
 
 class TestMatchProgress:
    @pytest.mark.parametrize(

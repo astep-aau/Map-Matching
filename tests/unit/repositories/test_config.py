@@ -1,6 +1,7 @@
 import pytest
 from map_matching.repositories.config import Settings
 
+
 class TestEnvLoading:
    def test_reads_env_overrides(self, monkeypatch):
       newPassword = "p"
