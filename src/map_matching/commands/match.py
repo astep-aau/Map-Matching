@@ -17,13 +17,16 @@ from map_matching.algorithms.network import load_network, load_ubodt, NETWORK_CR
 from map_matching.algorithms.native_output import silence_native_output
 from map_matching.commands.progress import MatchProgress
 
+
 class Algorithm(str, Enum):
     fmm = "fmm"
     stmatch = "stmatch"
 
+
 class Source(str, Enum):
     beijing = "beijing"
     porto = "porto"
+
 
 def match(
         algorithm: Annotated[Algorithm, typer.Option(help="Which algorithm to use.")] = Algorithm.fmm,

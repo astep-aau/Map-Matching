@@ -3,6 +3,7 @@ from fmm import FastMapMatch, FastMapMatchConfig
 from map_matching.algorithms.base_matcher import trip_to_wkt, BaseMatcher
 from map_matching.models.trip import Trip
 
+
 class FMMMatcher(BaseMatcher):
     algorithm = "fmm"
     

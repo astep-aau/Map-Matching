@@ -3,6 +3,7 @@ from psycopg.types.json import Jsonb
 from map_matching.models.matched_trip import MatchedTrip
 from map_matching.repositories.base_repository import BaseRepository
 
+
 class MatchedTripRepository(BaseRepository):
 
     INSERT_SQL = (

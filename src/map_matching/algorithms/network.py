@@ -5,7 +5,9 @@ from fmm import Network, NetworkGraph, UBODT, UBODTGenAlgorithm
 
 from map_matching.repositories.road_segment_repository import RoadSegmentRepository
 
+
 NETWORK_CRS = {"beijing": 32650, "porto": 32629}
+
 
 def export_network(road_segments: RoadSegmentRepository) -> str:
     source = road_segments.source
@@ -26,6 +28,7 @@ def export_network(road_segments: RoadSegmentRepository) -> str:
     os.replace(temporary, folder)
     return file
 
+
 def load_network(road_segments: RoadSegmentRepository) -> tuple[Network, NetworkGraph]:
     # Loads the roads from the file into memory, so FMM can use them. Also a grid for fast lookups
     network = Network(export_network(road_segments), "id", "source", "target")
@@ -35,6 +38,7 @@ def load_network(road_segments: RoadSegmentRepository) -> tuple[Network, Network
 
     print(f"Network loaded: {network.get_node_count()} nodes, {network.get_edge_count()} edges")
     return network, graph
+
 
 def load_ubodt(network: Network, graph: NetworkGraph, delta: float, source: str) -> UBODT:
 

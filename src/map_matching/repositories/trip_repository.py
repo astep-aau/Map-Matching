@@ -5,6 +5,7 @@ from map_matching.models.trip_id import TripId
 from map_matching.models.coordinate import Coordinate
 from map_matching.models.gps_point import GpsPoint
 
+
 class TripRepository(BaseRepository):
 
     def count_trips(self) -> int:

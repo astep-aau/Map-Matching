@@ -5,6 +5,7 @@ from map_matching.models.road_segment import RoadSegment
 from map_matching.models.coordinate import Coordinate
 from map_matching.repositories.base_repository import BaseRepository
 
+
 class RoadSegmentRepository(BaseRepository):
 
     EDGES_SQL = {

@@ -3,6 +3,7 @@ from map_matching.repositories.base_repository import BaseRepository
 from map_matching.models.node import Node
 from map_matching.models.coordinate import Coordinate 
 
+
 class NodeRepository(BaseRepository):
 
     NODES_SQL ={
