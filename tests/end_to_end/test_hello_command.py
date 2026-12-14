@@ -1,6 +1,8 @@
 import pytest
 from typer.testing import CliRunner
+
 from map_matching.commands.cli import app
+
 
 def test_hello_command():
    runner = CliRunner()

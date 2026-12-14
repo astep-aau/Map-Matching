@@ -1,6 +1,7 @@
 import pytest
 from psycopg.types.json import Jsonb
 from typing import Literal
+
 from map_matching.models.matched_trip import MatchedTrip
 from map_matching.models.trip_id import TripId
 from map_matching.repositories.matched_trip_repository import MatchedTripRepository

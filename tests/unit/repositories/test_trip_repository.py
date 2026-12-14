@@ -1,4 +1,5 @@
 import pytest
+
 from map_matching.repositories.trip_repository import TripRepository
 
 
@@ -56,7 +57,7 @@ class TestGetPortoBatch:
       assert params == ("test", 300, 400)
 
 
-class TestConerToGpsPoint:
+class TestConvertToGpsPoint:
    def test_convert_to_gps_point_maps_lon_lat_timestamp(self, mocker):
       mocked_repository = TripRepository(mocker.MagicMock())
 

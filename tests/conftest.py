@@ -1,5 +1,6 @@
 import pytest
 from pathlib import Path
+
 from map_matching.repositories.config import Settings
 from map_matching.repositories.connection import connect
 
@@ -46,6 +47,7 @@ def db_connection_without_rollback():
       yield connection
    finally:
       real_close_function() # Use the stored real close function
+
 
 @pytest.fixture
 def db_connection(db_connection_without_rollback):

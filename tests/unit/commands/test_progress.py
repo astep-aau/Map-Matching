@@ -1,5 +1,6 @@
 import pytest
 import re
+
 from map_matching.commands.progress import TAG, MatchProgress, _emit, _format_duration
 
 

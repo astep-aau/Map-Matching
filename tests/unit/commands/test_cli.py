@@ -1,6 +1,7 @@
 import pytest
 import typer
 from types import SimpleNamespace
+
 import map_matching.commands.cli as cli
 
 

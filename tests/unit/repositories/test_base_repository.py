@@ -1,4 +1,5 @@
 import pytest
+
 from map_matching.repositories.base_repository import BaseRepository
 
 

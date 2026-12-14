@@ -1,3 +1,5 @@
+"""These tests function as contract tests. A contract test is a software test that checks whether two separate services or components — here the database and the map-matching tool — agree on the format of the requests they send and the responses they return."""
+
 import pytest
 from psycopg.types.json import Jsonb
 
