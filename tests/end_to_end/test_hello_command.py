@@ -10,4 +10,4 @@ def test_hello_command():
    )
 
    assert result.exit_code == 0
-   assert "fuck" in result.output.lower()
+   assert "hello" in result.output.lower()
