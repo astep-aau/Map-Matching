@@ -9,14 +9,11 @@ class RoadSegmentRepository(BaseRepository):
 
     EDGES_SQL = {
         "beijing" : "SELECT fid, u, v, length, highway, ST_AsText(geometry) FROM osm_edges",
-        "porto" : "SELECT edge_id, from_node_id, to_node_id, ST_Length(geometry::geography), "
-        "NULL::text, ST_AsText(geometry) FROM diffmm_porto.edges",
+        "porto" : "SELECT edge_id, from_node_id, to_node_id, ST_Length(geometry::geography), NULL::text, ST_AsText(geometry) FROM diffmm_porto.edges",
     }
     EXPORT_SQL = {
-        "beijing" : "SELECT fid AS id, u AS source, v AS target, "
-        "ST_Transform(geometry, {crs}) AS geometry FROM osm_edges",
-        "porto" : "SELECT edge_id AS id, from_node_id AS source, to_node_id AS target, "
-        "ST_Transform(geometry, {crs}) AS geometry FROM diffmm_porto.edges",
+        "beijing" : "SELECT fid AS id, u AS source, v AS target, ST_Transform(geometry, {crs}) AS geometry FROM osm_edges",
+        "porto" : "SELECT edge_id AS id, from_node_id AS source, to_node_id AS target, ST_Transform(geometry, {crs}) AS geometry FROM diffmm_porto.edges",
     }
     ENDPOINTS_SQL = {
         "beijing": "SELECT fid, u, v FROM osm_edges",
