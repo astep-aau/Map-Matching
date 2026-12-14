@@ -40,7 +40,11 @@ docker compose run --rm map-matching <command>
 docker compose run --rm map-matching match --algorithm fmm --dataset traj_valid --limit 5
 ```
 
-## How to manually run tests
+## How to run tests
+
+Units tests are automatically run when pushing or making pull request to the "main" branch via GitHub Actions (see the ".github/workflows/unit-tests.yml" file). In the future, it would be good to also implement automatic running of integration tests and end-to-end tests.
+
+You can also manually run tests by using the following commands:
 
 ```bash
 # Manually run all tests
