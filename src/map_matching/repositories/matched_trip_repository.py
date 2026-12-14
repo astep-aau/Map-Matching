@@ -53,17 +53,3 @@ class MatchedTripRepository(BaseRepository):
             trip.preprocessing_time_ms,
             trip.observation_count,
         )
-
-    def test_repository(self) -> str:
-        count = self.fetch("SELECT count(*) FROM map_matching.matched_trajectories")[0][0]
-
-        cursor = self.connection.cursor()
-        try:
-            cursor.execute(
-                self.INSERT_SQL,
-                ("repository_test", "0", "0", "fmm", "failed", None, Jsonb({}), None, None, self.source, 0.0, 0.0, 0),
-            )
-        finally:
-            cursor.close()
-            self.connection.rollback()
-        return f"Matched Trip Repository has {count} rows, and a test insert succeeded (rolled back)"

@@ -61,12 +61,6 @@ class RoadSegmentRepository(BaseRepository):
             env = {**os.environ, "PGPASSWORD": info.password},
         )
 
-    def test_repository(self) -> str:
-        sql = self.EDGES_SQL[self.source]
-        count = self.fetch(f"SELECT count(*) FROM ({sql}) AS edges")[0][0]
-        first = self.convert_to_road_segment(self.fetch(f"{sql} LIMIT 1")[0])
-        return f"Road Segment Repository ({self.source}) has {count} rows, This is the first one: {first}"
-
     def get_endpoints(self) -> dict[int, tuple[int, int]]:
         """finds origin id and destination id"""
         rows = self.fetch(self.ENDPOINTS_SQL[self.source])

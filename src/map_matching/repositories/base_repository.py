@@ -16,6 +16,3 @@ class BaseRepository:
             return cursor.fetchall()
         finally:
             cursor.close()
-    
-    def test_repository(self) -> str:
-        raise NotImplementedError(f"{type(self).__name__} did not implement the function test_repository(self) -> str: fix it!")

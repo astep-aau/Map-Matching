@@ -57,12 +57,3 @@ class TripRepository(BaseRepository):
             coordinate = Coordinate(lon=row[2],lat=row[3]),
             timestamp = row[1],
         )
-
-    def test_repository(self) -> str:
-        if self.source == "porto":
-            count = self.fetch("SELECT count(DISTINCT (split, trip_id)) FROM diffmm_porto.gps_points")[0][0]
-            first = self.get_porto_batch("test", 0, 1)[0]
-            return f"Trip Repository (porto) has {count} trips, this is the first one: {first}"
-        count = self.fetch("SELECT count(*) FROM trajectories")[0][0]
-        first = self.convert_to_trip(self.fetch("SELECT dataset, taxi_id, trajectory_id, gps_points FROM trajectories LIMIT 1")[0])
-        return f"Trip Repository has {count} rows, this is the first one: {first}"

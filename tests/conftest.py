@@ -1,8 +1,6 @@
 import pytest
 from pathlib import Path
 
-def pytest_collection_modifyitems(items):
-   mark_tests_by_type(items)
 
 def mark_tests_by_type(items):
    """Scans each test in "tests/" and assigns it a marker (e.g. "unit" or
@@ -26,3 +24,7 @@ def mark_tests_by_type(items):
       marker = markers_by_folder.get(rel.parts[0])
       if marker is not None:
          item.add_marker(marker)
+
+
+def pytest_collection_modifyitems(items):
+   mark_tests_by_type(items)

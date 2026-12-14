@@ -59,8 +59,6 @@ def test_example(mocker):
 
 A fixture is a reusable function that sets up data, state, or resources for your tests before they run and cleans them up afterward. Instead of repeating setup code inside every test, you define a fixture once and pass it into your tests by name.
 
-Example: 
-
 ```python
 # Definition of the fixture
 @pytest.fixture
@@ -77,6 +75,21 @@ def test_1(mocked_car): # uses the mocked car as parameter
 def test_2(mocked_car): # also uses the mocked car as parameter
    mocked_car.drive()
    ...
+```
+
+In a pytest fixture, "yield" splits the fixture into two phases:
+- Setup (before yield) — code that runs before the test(s) using this fixture execute.
+- Teardown (after yield) — code that runs after the test(s) finish.
+
+```python
+# Example of using yield to provide a database connection and then close it after all tests finish
+@pytest.fixture
+def example_database_connection():
+   connection = database_connection_function()
+   try:
+      yield connection
+   finally:
+      connection.close()
 ```
 
 ## monkeypatch

@@ -19,9 +19,3 @@ class NodeRepository(BaseRepository):
             id=row[0],
             coordinate=Coordinate(row[1], row[2])
         )
-
-    def test_repository(self) -> str:
-        sql = self.NODES_SQL[self.source]
-        count = self.fetch(f"SELECT count(*) FROM ({sql}) AS nodes")[0][0]
-        first = self.convert_to_node(self.fetch(f"{sql} LIMIT 1")[0])
-        return f"Node Repository ({self.source}) has {count} rows, This is the first one: {first}"
