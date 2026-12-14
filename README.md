@@ -24,7 +24,7 @@ cp .env.example .env
 
 ```bash
 # Build the Docker container, if it is not already built:
-docker compose up --build
+docker compose up --build map-matching
 
 # Check whether the Docker container is running:
 docker compose up -d map-matching
@@ -53,8 +53,13 @@ docker compose run --rm map-matching-test -m unit -p no:cacheprovider tests/
 ```
 
 ```bash
-# Manuyally run all integration tests 
+# Manually run all integration tests 
 docker compose run --rm map-matching-test -m integration -p no:cacheprovider tests/
+```
+
+```bash
+# Manually run all end-to-end tests 
+docker compose run --rm map-matching-test -m end_to_end -p no:cacheprovider tests/
 ```
 
 ## Common issues

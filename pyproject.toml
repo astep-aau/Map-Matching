@@ -25,5 +25,6 @@ packages = ["src/map_matching"]
 [tool.pytest.ini_options]
 markers = [
     "unit: unit tests",
-    "integration: integration tests (that require a running database)",
+    "integration: integration tests",
+    "end_to_end: end-to-end tests",
 ]
