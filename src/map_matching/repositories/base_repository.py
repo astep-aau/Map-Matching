@@ -1,5 +1,6 @@
 import psycopg
 
+
 class BaseRepository:
     #Repositories are a design pattern that have the responsibility of communicating with the database, 
     #they fetch data and convert it to objects we can use in Python.
@@ -16,6 +17,3 @@ class BaseRepository:
             return cursor.fetchall()
         finally:
             cursor.close()
-    
-    def test_repository(self) -> str:
-        raise NotImplementedError(f"{type(self).__name__} did not implement the function test_repository(self) -> str: fix it!")

@@ -3,6 +3,7 @@ from fmm import STMATCH, STMATCHConfig, Network, NetworkGraph, Trajectory, wkt2l
 from map_matching.algorithms.base_matcher import trip_to_wkt, BaseMatcher
 from map_matching.models.trip import Trip
 
+
 class STMatcher(BaseMatcher):
     algorithm = "stmatch"
 

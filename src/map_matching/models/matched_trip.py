@@ -3,6 +3,7 @@ from typing import Literal
 
 from map_matching.models.trip_id import TripId
 
+
 @dataclass(frozen=True, slots=True)
 class MatchedTrip:
     trip_id: TripId                               

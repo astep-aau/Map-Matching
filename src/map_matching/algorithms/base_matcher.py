@@ -1,12 +1,9 @@
 from time import perf_counter
-
 from abc import ABC, abstractmethod
-
 from pyproj import Transformer
 
 from map_matching.models.matched_trip import MatchedTrip
 from map_matching.models.trip import Trip
-
 
 
 # The GPS points as a line in metres, the input format STmatch uses
@@ -16,6 +13,7 @@ def trip_to_wkt(trip: Trip, to_metres: Transformer) -> str:
     xs, ys = to_metres.transform(lons, lats)
     points = ", ".join(f"{x} {y}" for x, y in zip(xs, ys))
     return f"LINESTRING({points})"
+
 
 class BaseMatcher(ABC):
     # Each algorithm sets its own name: "fmm" or "stmatch"

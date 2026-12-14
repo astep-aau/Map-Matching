@@ -1,0 +1,40 @@
+import pytest
+
+from map_matching.repositories.base_repository import BaseRepository
+
+
+@pytest.fixture
+def mocked_connection(mocker):
+   return mocker.MagicMock() 
+
+
+@pytest.fixture
+def mocked_repository(mocked_connection):
+   return BaseRepository(mocked_connection, source="beijing")
+
+
+class TestFetch:
+   def test_returns_all_rows_and_closes_cursor(self, mocked_repository, mocked_connection):
+      cursor = mocked_connection.cursor.return_value
+      cursor.fetchall.return_value = [(1,), (2,)] # Add 2 rows to the mocked database connection
+      query = "SELECT 1 WHERE id = %s"
+      parameters = (10,)
+
+      result = mocked_repository.fetch(query, parameters)
+
+      assert result == [(1,), (2,)]
+      cursor.execute.assert_called_once_with(query, parameters)
+      cursor.close.assert_called_once()
+
+   def test_closes_cursor_even_when_execute_raises(self, mocked_repository, mocked_connection):
+      cursor = mocked_connection.cursor.return_value
+      cursor.execute.side_effect = RuntimeError("test")
+
+      with pytest.raises(RuntimeError, match="test"):
+         mocked_repository.fetch("SELECT 1")
+
+      cursor.close.assert_called_once()
+
+   def test_default_params_is_empty_tuple(self, mocked_repository, mocked_connection):
+      mocked_repository.fetch("SELECT 1")
+      mocked_connection.cursor.return_value.execute.assert_called_once_with("SELECT 1", ())
