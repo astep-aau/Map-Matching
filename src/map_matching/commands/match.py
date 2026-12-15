@@ -16,6 +16,7 @@ from map_matching.repositories.matched_trip_repository import MatchedTripReposit
 from map_matching.algorithms.network import load_network, load_ubodt, NETWORK_CRS
 from map_matching.algorithms.native_output import silence_native_output
 from map_matching.commands.progress import MatchProgress
+from map_matching.commands.noise import add_noise
 
 
 class Algorithm(str, Enum):
@@ -41,6 +42,8 @@ def match(
         factor: Annotated[float, typer.Option(help="Factor for the STmatch algorithm.")] = 1.5,
         dry_run: Annotated[bool, typer.Option(help="Match but do not save results.")] = False,
         source: Annotated[Source, typer.Option(help="Which data source to use")] = Source.beijing,
+        noise: Annotated[int, typer.Option(min=0, help="Gaussian GPS noise added to each point, standard deviation in metres. 0 = none. Results are saved as <dataset>_noise<N>.")] = 0,
+        seed: Annotated[int, typer.Option(help="Seed for the GPS noise.")] = 42,
 ) -> None:
     """This command executes map matching to trips from the database with the chosen algorithm."""
     #this functionality should be exported to its own command potentially
@@ -83,6 +86,9 @@ def match(
                 params = {"k": k, "radius": radius, "gps_error": gps_error, "delta": delta} 
                 ubodt = load_ubodt(network, graph, delta, source_name)
                 matcher = FMMMatcher(network, graph, ubodt, params, edge_endpoints, crs)
+            if noise > 0:
+                params["noise"] = noise
+                params["seed"] = seed
             preprocessing_time_ms = (perf_counter() - preprocessing_start) * 1000
 
         progress = MatchProgress()
@@ -95,6 +101,8 @@ def match(
             
             if not batch:
                 break
+            if noise > 0:
+                batch = [add_noise(trip, noise, seed) for trip in batch]
             with silence_native_output():
                 results = [matcher.match_trip(trip) for trip in batch]
             if batch_number == 0:

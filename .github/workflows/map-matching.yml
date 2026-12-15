@@ -21,6 +21,9 @@ on:
         description: "Match without saving results"
         type: boolean
         default: true
+      noise:
+        description: "Gaussian GPS noise in metres (empty or 0 = none). Saved as <dataset>_noise<N>, existing results are kept."
+        default: ""
 
 permissions:
   contents: read
@@ -64,6 +67,13 @@ jobs:
           args="\"match\", \"--source\", \"${{ inputs.source }}\", \"--algorithm\", \"${{ inputs.algorithm }}\""
           if [ -n "${{ inputs.dataset }}" ]; then args="$args, \"--dataset\", \"${{ inputs.dataset }}\""; fi
           if [ -n "${{ inputs.limit }}" ]; then args="$args, \"--limit\", \"${{ inputs.limit }}\""; fi
+          if [ -n "${{ inputs.noise }}" ]; then
+            if ! echo "${{ inputs.noise }}" | grep -Eq '^[0-9]+$'; then
+              echo "noise must be a non-negative integer, got: ${{ inputs.noise }}" >&2
+              exit 1
+            fi
+            args="$args, \"--noise\", \"${{ inputs.noise }}\""
+          fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then args="$args, \"--dry-run\""; fi
           sed -e "s|MATCH_JOB|$job|" \
               -e "s|MATCH_IMAGE|ghcr.io/${{ github.repository_owner }}/map-matching:${{ github.sha }}|" \
