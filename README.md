@@ -74,3 +74,40 @@ If you get the error message `password authentication failed for user "postgres"
 - Set `POSTGRES\_PORT=5433` in the data repo's `.env`, run `docker compose up -d db` there, and set `DOCKER\_DB\_PORT=5433` in this repo's `.env`.
 - Stop the PostgreSQL service that is fighting with Docker over port 5432. On Windows, this can be done by hitting "WIN + R", then typing "services.msc", then right clicking the service "postgresql-x64-18" and pressing "stop". If you wish to not have to do this every time you restart your PC, you can disable the service from automatically starting by right-clicking it, then clicking "Properties", and then changing the "Startup type" from "Automatic" to "Manual".
 
+## MapMatchBench
+
+MapMatchBench is a C++ comparison framework for map matching algorithms, living in `MapMatchComp/`; see [MapMatchComp/README.md](MapMatchComp/README.md) for full details.
+
+Requirements: a compiler supporting C++23; Python and pybind11 for the bindings.
+
+### Run (C++)
+
+Commands run inside `MapMatchComp/`:
+
+```bash
+cd MapMatchComp
+g++ -std=c++23 MapMatchBench.cpp -o MapMatchBench
+./MapMatchBench
+```
+
+### Run (Python)
+
+Install pybind11 and compile the module:
+
+```bash
+pip install pybind11
+g++ -O3 -Wall -shared -std=c++23 -fPIC \
+    -DPYTHON_MODULE \
+    $(python -m pybind11 --includes) \
+    bindings.cpp MapMatchBench.cpp \
+    -o mapmatchbench$(python -m sysconfig --extension-suffix)
+```
+
+Then import:
+
+```python
+import mapmatchbench as mmb
+```
+
+`compare()` takes two baseline and two noisy result sets, ground truth routes, and noise/interval conditions. Metrics cover route accuracy (precision, recall, F1), computational efficiency, and noise robustness. Results print to the terminal as four ASCII tables.
+
