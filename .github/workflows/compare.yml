@@ -1,0 +1,102 @@
+name: compare
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "Baseline dataset, e.g. traj_valid or porto_test"
+        required: true
+      noisy_dataset:
+        description: "Noisy dataset with the same trips plus GPS noise"
+        required: true
+      algorithm_1:
+        description: "First algorithm"
+        type: choice
+        options: [fmm, stmatch]
+        default: fmm
+      algorithm_2:
+        description: "Second algorithm"
+        type: choice
+        options: [fmm, stmatch]
+        default: stmatch
+      noise:
+        description: "GPS noise of the noisy dataset, in metres"
+        required: true
+      interval:
+        description: "GPS sampling interval, in seconds"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: map_match_comp
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/map-match-comp:latest
+            ghcr.io/${{ github.repository_owner }}/map-match-comp:${{ github.sha }}
+
+  run:
+    needs: build-and-push
+    runs-on: self-hosted
+    timeout-minutes: 120
+    env:
+      KUBECONFIG: /etc/k3s-kubeconfig
+      DATASET: ${{ inputs.dataset }}
+      NOISY_DATASET: ${{ inputs.noisy_dataset }}
+      ALGORITHM_1: ${{ inputs.algorithm_1 }}
+      ALGORITHM_2: ${{ inputs.algorithm_2 }}
+      NOISE: ${{ inputs.noise }}
+      INTERVAL: ${{ inputs.interval }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/map-match-comp:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: run compare
+        run: |
+          for var in NOISE INTERVAL; do
+            if ! [[ "${!var}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+              echo "Invalid $var: '${!var}' (must be a number)" >&2
+              exit 1
+            fi
+          done
+          for var in DATASET NOISY_DATASET; do
+            if ! [[ "${!var}" =~ ^[A-Za-z0-9_]+$ ]]; then
+              echo "Invalid $var: '${!var}' (only letters, digits and _ allowed)" >&2
+              exit 1
+            fi
+          done
+          job="map-match-comp-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          args="\"--dataset\", \"$DATASET\", \"--noisy-dataset\", \"$NOISY_DATASET\", \"--algorithm-1\", \"$ALGORITHM_1\", \"--algorithm-2\", \"$ALGORITHM_2\", \"--noise\", \"$NOISE\", \"--interval\", \"$INTERVAL\""
+          sed -e "s|COMPARE_JOB|$job|" \
+              -e "s|COMPARE_IMAGE|$IMAGE|" \
+              -e "s|COMPARE_ARGS|[$args]|" k8s/compare.yaml | kubectl create -f -
+          status=0
+          kubectl wait --for=condition=complete "job/$job" -n main --timeout=2h || status=1
+          kubectl logs "job/$job" -n main > /tmp/compare.log 2>&1 || true
+          cat /tmp/compare.log
+          {
+            echo "## Compare: $ALGORITHM_1 vs $ALGORITHM_2"
+            echo "Dataset: \`$DATASET\`, noisy: \`$NOISY_DATASET\`, noise: $NOISE m, interval: $INTERVAL s"
+            if [ "$status" -eq 1 ]; then
+              echo "**Failed**"
+            fi
+            echo '```text'
+            cat /tmp/compare.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status

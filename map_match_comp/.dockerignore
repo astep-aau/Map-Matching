@@ -1,0 +1,6 @@
+.venv
+*.so
+__pycache__
+.DS_Store
+Makefile
+bench
