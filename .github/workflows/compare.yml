@@ -86,7 +86,16 @@ jobs:
               -e "s|COMPARE_IMAGE|$IMAGE|" \
               -e "s|COMPARE_ARGS|[$args]|" k8s/compare.yaml | kubectl create -f -
           status=0
-          kubectl wait --for=condition=complete "job/$job" -n main --timeout=2h || status=1
+          deadline=$((SECONDS + 7200))
+          while :; do
+            out=$(kubectl get "job/$job" -n main -o jsonpath='{.status.succeeded} {.status.failed}' 2>/dev/null || true)
+            succeeded=${out%% *}
+            failed=${out#* }
+            if [ "${failed:-0}" -gt 0 ]; then status=1; break; fi
+            if [ "${succeeded:-0}" -gt 0 ]; then break; fi
+            if [ "$SECONDS" -ge "$deadline" ]; then status=1; break; fi
+            sleep 10
+          done
           kubectl logs "job/$job" -n main > /tmp/compare.log 2>&1 || true
           cat /tmp/compare.log
           {
