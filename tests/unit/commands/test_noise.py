@@ -1,6 +1,6 @@
 import math
 
-from map_matching.commands.noise import add_noise
+from map_matching.commands._noise import add_noise
 from map_matching.models.coordinate import Coordinate
 from map_matching.models.gps_point import GpsPoint
 from map_matching.models.trip import Trip

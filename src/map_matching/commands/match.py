@@ -16,7 +16,7 @@ from map_matching.repositories.matched_trip_repository import MatchedTripReposit
 from map_matching.algorithms.network import load_network, load_ubodt, NETWORK_CRS
 from map_matching.algorithms.native_output import silence_native_output
 from map_matching.commands.progress import MatchProgress
-from map_matching.commands.noise import add_noise
+from map_matching.commands._noise import add_noise
 
 
 class Algorithm(str, Enum):
