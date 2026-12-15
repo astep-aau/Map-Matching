@@ -19,9 +19,6 @@ on:
         type: choice
         options: [fmm, stmatch]
         default: stmatch
-      noise:
-        description: "GPS noise of the noisy dataset, in metres"
-        required: true
       interval:
         description: "GPS sampling interval, in seconds"
         required: true
@@ -60,7 +57,6 @@ jobs:
       NOISY_DATASET: ${{ inputs.noisy_dataset }}
       ALGORITHM_1: ${{ inputs.algorithm_1 }}
       ALGORITHM_2: ${{ inputs.algorithm_2 }}
-      NOISE: ${{ inputs.noise }}
       INTERVAL: ${{ inputs.interval }}
       IMAGE: ghcr.io/${{ github.repository_owner }}/map-match-comp:${{ github.sha }}
     steps:
@@ -68,7 +64,7 @@ jobs:
 
       - name: run compare
         run: |
-          for var in NOISE INTERVAL; do
+          for var in INTERVAL; do
             if ! [[ "${!var}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
               echo "Invalid $var: '${!var}' (must be a number)" >&2
               exit 1
@@ -81,7 +77,7 @@ jobs:
             fi
           done
           job="map-match-comp-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          args="\"--dataset\", \"$DATASET\", \"--noisy-dataset\", \"$NOISY_DATASET\", \"--algorithm-1\", \"$ALGORITHM_1\", \"--algorithm-2\", \"$ALGORITHM_2\", \"--noise\", \"$NOISE\", \"--interval\", \"$INTERVAL\""
+          args="\"--dataset\", \"$DATASET\", \"--noisy-dataset\", \"$NOISY_DATASET\", \"--algorithm-1\", \"$ALGORITHM_1\", \"--algorithm-2\", \"$ALGORITHM_2\", \"--interval\", \"$INTERVAL\""
           sed -e "s|COMPARE_JOB|$job|" \
               -e "s|COMPARE_IMAGE|$IMAGE|" \
               -e "s|COMPARE_ARGS|[$args]|" k8s/compare.yaml | kubectl create -f -
@@ -100,7 +96,7 @@ jobs:
           cat /tmp/compare.log
           {
             echo "## Compare: $ALGORITHM_1 vs $ALGORITHM_2"
-            echo "Dataset: \`$DATASET\`, noisy: \`$NOISY_DATASET\`, noise: $NOISE m, interval: $INTERVAL s"
+            echo "Dataset: \`$DATASET\`, noisy: \`$NOISY_DATASET\`, interval: $INTERVAL s"
             if [ "$status" -eq 1 ]; then
               echo "**Failed**"
             fi

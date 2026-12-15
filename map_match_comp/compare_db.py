@@ -2,7 +2,7 @@
 
 Build the module first (see README), then for example:
     DB_PASSWORD=postgres python compare_db.py --dataset porto_test --noisy-dataset porto_test_noisy \
-        --noise 30 --interval 15
+        --interval 15
 """
 import argparse
 import os
@@ -23,6 +23,21 @@ PORTO_TRUTH_SQL = (
     "SELECT '0', trip_id::text, array_agg(matched_edge_id ORDER BY point_no) "
     "FROM diffmm_porto.gps_points WHERE split = %s GROUP BY trip_id"
 )
+
+NOISE_SQL = (
+    "SELECT DISTINCT params->>'noise' FROM map_matching.matched_trajectories "
+    "WHERE dataset = %s AND algorithm = ANY(%s)"
+)
+
+
+def fetch_noise(cursor, dataset: str, algorithms: tuple[str, ...] = ("fmm", "stmatch")) -> float:
+    cursor.execute(NOISE_SQL, (dataset, list(algorithms)))
+    values = sorted({value for (value,) in cursor}, key=str)
+    if len(values) > 1:
+        raise SystemExit(
+            f"Conflicting GPS noise values for dataset '{dataset}': {', '.join(str(v) for v in values)}"
+        )
+    return float(values[0]) if values and values[0] is not None else 0.0
 
 
 def fetch_results(cursor, dataset: str, algorithm: str) -> tuple[dict, float]:
@@ -76,7 +91,6 @@ def main() -> None:
     parser.add_argument("--noisy-dataset", required=True, help="Dataset with the same trips plus GPS noise.")
     parser.add_argument("--algorithm-1", default="fmm", choices=("fmm", "stmatch"))
     parser.add_argument("--algorithm-2", default="stmatch", choices=("fmm", "stmatch"))
-    parser.add_argument("--noise", type=float, required=True, help="GPS noise of --noisy-dataset, in metres.")
     parser.add_argument("--interval", type=float, required=True, help="GPS sampling interval, in seconds.")
     args = parser.parse_args()
 
@@ -98,7 +112,9 @@ def main() -> None:
             (args.algorithm_1, *fetch_results(cursor, args.noisy_dataset, args.algorithm_1)),
             (args.algorithm_2, *fetch_results(cursor, args.noisy_dataset, args.algorithm_2)),
         ]
+        noise = fetch_noise(cursor, args.noisy_dataset, (args.algorithm_1, args.algorithm_2))
         truth = fetch_ground_truth(cursor, args.dataset)
+    print(f"GPS noise of {args.noisy_dataset}: {noise:g} m (from database)")
 
     # compare() needs the same trips in all four runs, each with a non-empty ground truth.
     keys = set.intersection(*(set(results) for _, results, _ in runs), {key for key, route in truth.items() if route})
@@ -115,7 +131,7 @@ def main() -> None:
 
     try:
         mmb.compare(result_1, result_2, ground_truth, result_1_noisy, result_2_noisy,
-                    {"noise": args.noise, "interval": args.interval})
+                    {"noise": noise, "interval": args.interval})
     except ValueError as error:
         raise SystemExit(f"compare() failed: {error}")
 
