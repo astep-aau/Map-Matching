@@ -76,18 +76,18 @@ If you get the error message `password authentication failed for user "postgres"
 
 ## MapMatchBench
 
-MapMatchBench is a C++ comparison framework for map matching algorithms, living in `MapMatchComp/`; see [MapMatchComp/README.md](MapMatchComp/README.md) for full details.
+MapMatchBench is a C++ comparison framework for map matching algorithms. It lives in `map_match_comp/`.
 
 Requirements: a compiler supporting C++23; Python and pybind11 for the bindings.
 
 ### Run (C++)
 
-Commands run inside `MapMatchComp/`:
+Commands run inside `map_match_comp/`:
 
 ```bash
-cd MapMatchComp
-g++ -std=c++23 MapMatchBench.cpp -o MapMatchBench
-./MapMatchBench
+cd map_match_comp
+g++ -std=c++23 map_match_bench.cpp -o map_match_bench
+./map_match_bench
 ```
 
 ### Run (Python)
@@ -99,7 +99,7 @@ pip install pybind11
 g++ -O3 -Wall -shared -std=c++23 -fPIC \
     -DPYTHON_MODULE \
     $(python -m pybind11 --includes) \
-    bindings.cpp MapMatchBench.cpp \
+    bindings.cpp map_match_bench.cpp \
     -o mapmatchbench$(python -m sysconfig --extension-suffix)
 ```
 
