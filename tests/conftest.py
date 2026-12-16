@@ -32,7 +32,7 @@ def pytest_collection_modifyitems(items):
    mark_tests_by_type(items)
 
 
-# scope="session" runs the fixture once per pytest run. So, the fixture is shared by every test in the run. This saves us from connecting to the database for every integration test, which could become computationally expensive with many tests.
+# scope="session" runs the fixture once per pytest run. So, the fixture is shared by every test in the run. This saves us from connecting to the database for every test, which could become computationally expensive with many tests.
 @pytest.fixture(scope="session")
 def db_connection_without_rollback():
    """WARNING: Does not roll back changes after each test."""
