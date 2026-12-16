@@ -15,20 +15,7 @@
 
 using namespace std;
 
-typedef struct aggregated_result {
-  string algorithm_name;
-  size_t trajectory_count = 0;
-  size_t observation_count = 0;
 
-  double precision = 0;
-  double recall = 0;
-  double execution_time = 0;
-  double preprocessing_time = 0;
-  double throughput = 0;
-  double total_execution_time = 0;
-  double f1 = 0;
-  double f1_standard_deviation = 0;
-} aggregated_result;
 
 void print_separator(const vector<size_t> &widths);
 void print_row(const vector<string> &values, const vector<size_t> &widths);
