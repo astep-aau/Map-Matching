@@ -66,3 +66,6 @@ class TestConvertToGpsPoint:
       assert point.coordinate.lon == 1.0
       assert point.coordinate.lat == 2.0
       assert point.timestamp == 123.0
+
+def test_fail():
+   assert 1 == 2
