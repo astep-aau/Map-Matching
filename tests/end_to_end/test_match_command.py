@@ -36,4 +36,4 @@ def test_fmm_with_valid_input(db_connection, mocker):
 
 
 def test_stmatch_with_valid_input(db_connection, mocker):
-    check_match_command_with_valid_input(db_connection, mocker, ["--algorithm", "stmatch", "--dataset", "traj_valid", "--limit", "5", "--dry-run"])
+    check_match_command_with_valid_input(db_connection, mocker, ["--algorithm", "stmatch", "--dataset", "traj_valid", "--limit", "5"])
