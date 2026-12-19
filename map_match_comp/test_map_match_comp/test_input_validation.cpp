@@ -7,34 +7,29 @@ struct TestInput
 {
     GroundTruth truth = {
         {1, {1, 2, 3, 4}},
-        {2, {5, 6, 7, 8}}
-    };
+        {2, {5, 6, 7, 8}}};
 
     Results first = {
         make_result("A", 1, 100, 10, 100),
-        make_result("A", 2, 100, 10, 100)
-    };
+        make_result("A", 2, 100, 10, 100)};
 
     Results second = {
         make_result("B", 1, 120, 10, 100),
-        make_result("B", 2, 120, 10, 100)
-    };
+        make_result("B", 2, 120, 10, 100)};
 
     Results first_noisy = first;
     Results second_noisy = second;
 
     Conditions conditions = {
         {"noise", 30.0},
-        {"interval", 15.0}
-    };
+        {"interval", 15.0}};
 };
 
 bool expect_rejected(TestInput input)
 {
     auto result = compare(
         input.first, input.second, input.truth,
-        input.first_noisy, input.second_noisy, input.conditions
-    );
+        input.first_noisy, input.second_noisy, input.conditions);
 
     return !result.has_value();
 }
@@ -49,8 +44,8 @@ void test_input_validation()
     {
         ++tested;
         const bool was_rejected = expect_rejected(input);
-        rejected += was_rejected ? 1 : 0;
         assert(was_rejected);
+        ++rejected;
     };
 
     // Invalid result data.

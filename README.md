@@ -90,6 +90,30 @@ g++ -std=c++23 map_match_bench.cpp -o map_match_bench
 ./map_match_bench
 ```
 
+### Run (C++ tests)
+
+The test suite is located in `map_match_comp_tests/`. The compiled executable `map_match_tests.exe` can be run directly.
+
+Open a terminal in the `map_match_comp_tests/` directory:
+
+```powershell
+cd path\to\map_match_comp\map_match_comp_tests
+```
+
+Run the tests:
+
+```powershell
+.\map_match_tests.exe
+```
+
+To rebuild the test executable from source, run:
+
+```powershell
+g++ -std=c++23 runner.cpp test_computational_efficiency.cpp test_input_validation.cpp test_noise_and_accuracy.cpp test_trajectory_matching.cpp -o map_match_tests.exe
+```
+
+Then execute it using `.\map_match_tests.exe`.
+
 ### Run (Python)
 
 Install pybind11 and compile the module:
